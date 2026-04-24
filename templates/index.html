@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鸢尾花分类器展示系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>鸢尾花分类器展示系统</h1>
+            <p class="subtitle">基于 K-近邻算法 (K=5) 的鸢尾花种类预测</p>
+        </header>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2>特征输入</h2>
+                <p class="hint">调整下方滑块设置鸢尾花的特征参数</p>
+
+                <div class="slider-group">
+                    <div class="slider-item">
+                        <div class="slider-header">
+                            <label for="sepal-length">花萼长度 (cm)</label>
+                            <span class="value-display" id="sepal-length-value">5.8</span>
+                        </div>
+                        <input type="range" id="sepal-length" class="slider" min="4.3" max="7.9" step="0.1" value="5.8">
+                        <div class="range-info">
+                            <span class="min-label">最小值: 4.3</span>
+                            <span class="max-label">最大值: 7.9</span>
+                        </div>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-header">
+                            <label for="sepal-width">花萼宽度 (cm)</label>
+                            <span class="value-display" id="sepal-width-value">3.0</span>
+                        </div>
+                        <input type="range" id="sepal-width" class="slider" min="2.0" max="4.4" step="0.1" value="3.0">
+                        <div class="range-info">
+                            <span class="min-label">最小值: 2.0</span>
+                            <span class="max-label">最大值: 4.4</span>
+                        </div>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-header">
+                            <label for="petal-length">花瓣长度 (cm)</label>
+                            <span class="value-display" id="petal-length-value">3.8</span>
+                        </div>
+                        <input type="range" id="petal-length" class="slider" min="1.0" max="6.9" step="0.1" value="3.8">
+                        <div class="range-info">
+                            <span class="min-label">最小值: 1.0</span>
+                            <span class="max-label">最大值: 6.9</span>
+                        </div>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-header">
+                            <label for="petal-width">花瓣宽度 (cm)</label>
+                            <span class="value-display" id="petal-width-value">1.2</span>
+                        </div>
+                        <input type="range" id="petal-width" class="slider" min="0.1" max="2.5" step="0.1" value="1.2">
+                        <div class="range-info">
+                            <span class="min-label">最小值: 0.1</span>
+                            <span class="max-label">最大值: 2.5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <h2>预测结果</h2>
+
+                <div class="accuracy-card">
+                    <h3>模型测试集准确率</h3>
+                    <div class="accuracy-display">
+                        <span class="accuracy-value" id="accuracy-value">--</span>
+                        <span class="accuracy-percent">%</span>
+                    </div>
+                    <div class="accuracy-bar">
+                        <div class="accuracy-fill" id="accuracy-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="prediction-card">
+                    <h3>当前预测结果</h3>
+                    <div class="prediction-result" id="prediction-result">
+                        <span class="prediction-label">预测种类:</span>
+                        <span class="prediction-value" id="prediction-value">--</span>
+                    </div>
+                    <div class="confidence-result" id="confidence-result">
+                        <span class="confidence-label">置信度:</span>
+                        <span class="confidence-value" id="confidence-value">--</span>
+                    </div>
+                </div>
+
+                <div class="probability-card">
+                    <h3>各类别概率分布</h3>
+                    <div class="probability-list" id="probability-list">
+                        <div class="probability-item">
+                            <span class="probability-name">setosa</span>
+                            <div class="probability-bar-container">
+                                <div class="probability-bar" style="width: 0%"></div>
+                            </div>
+                            <span class="probability-percent">0%</span>
+                        </div>
+                        <div class="probability-item">
+                            <span class="probability-name">versicolor</span>
+                            <div class="probability-bar-container">
+                                <div class="probability-bar" style="width: 0%"></div>
+                            </div>
+                            <span class="probability-percent">0%</span>
+                        </div>
+                        <div class="probability-item">
+                            <span class="probability-name">virginica</span>
+                            <div class="probability-bar-container">
+                                <div class="probability-bar" style="width: 0%"></div>
+                            </div>
+                            <span class="probability-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>关于鸢尾花数据集</h3>
+            <p>鸢尾花数据集是机器学习中最经典的数据集之一，包含150个样本，分为3个类别：</p>
+            <div class="flower-types">
+                <div class="flower-type">
+                    <span class="flower-name">Setosa (山鸢尾)</span>
+                    <span class="flower-desc">花瓣较短较宽</span>
+                </div>
+                <div class="flower-type">
+                    <span class="flower-name">Versicolor (变色鸢尾)</span>
+                    <span class="flower-desc">花瓣中等长度</span>
+                </div>
+                <div class="flower-type">
+                    <span class="flower-name">Virginica (维吉尼亚鸢尾)</span>
+                    <span class="flower-desc">花瓣较长较宽</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
