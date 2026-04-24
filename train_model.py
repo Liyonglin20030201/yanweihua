@@ -1,3 +1,4 @@
+import os
 import pickle
 import numpy as np
 from sklearn.datasets import load_iris
@@ -5,7 +6,16 @@ from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import accuracy_score
 
+MODELS_DIR = 'models'
+
+def ensure_models_dir():
+    if not os.path.exists(MODELS_DIR):
+        os.makedirs(MODELS_DIR)
+        print(f"已创建目录: {MODELS_DIR}")
+
 def save_model_and_accuracy():
+    ensure_models_dir()
+
     iris = load_iris()
     X = iris.data
     y = iris.target
@@ -21,11 +31,11 @@ def save_model_and_accuracy():
     y_pred = knn.predict(X_test)
     accuracy = accuracy_score(y_test, y_pred)
 
-    with open('models/knn_model.pkl', 'wb') as f:
+    with open(os.path.join(MODELS_DIR, 'knn_model.pkl'), 'wb') as f:
         pickle.dump(knn, f)
 
-    with open('models/accuracy.txt', 'w') as f:
-        f.write(str(accuracy))
+    with open(os.path.join(MODELS_DIR, 'accuracy.txt'), 'w', encoding='utf-8') as f:
+        f.write(f"{accuracy:.10f}")
 
     feature_ranges = {
         'sepal_length': {'min': float(X[:, 0].min()), 'max': float(X[:, 0].max())},
@@ -34,10 +44,10 @@ def save_model_and_accuracy():
         'petal_width': {'min': float(X[:, 3].min()), 'max': float(X[:, 3].max())}
     }
 
-    with open('models/feature_ranges.pkl', 'wb') as f:
+    with open(os.path.join(MODELS_DIR, 'feature_ranges.pkl'), 'wb') as f:
         pickle.dump(feature_ranges, f)
 
-    with open('models/target_names.pkl', 'wb') as f:
+    with open(os.path.join(MODELS_DIR, 'target_names.pkl'), 'wb') as f:
         pickle.dump(target_names, f)
 
     print(f"模型训练完成！")

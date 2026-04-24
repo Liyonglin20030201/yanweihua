@@ -1,25 +1,88 @@
+import os
 import pickle
+import socket
 from flask import Flask, render_template, jsonify, request
 from flask_cors import CORS
 
 app = Flask(__name__)
 CORS(app)
 
+MODELS_DIR = 'models'
+
+def check_models_dir():
+    if not os.path.exists(MODELS_DIR):
+        return False, f"目录不存在: {MODELS_DIR}"
+    return True, None
+
+def check_file_exists(filename):
+    filepath = os.path.join(MODELS_DIR, filename)
+    if not os.path.exists(filepath):
+        return False, f"文件不存在: {filepath}"
+    return True, None
+
 def load_model():
-    with open('models/knn_model.pkl', 'rb') as f:
+    success, error = check_models_dir()
+    if not success:
+        raise FileNotFoundError(error)
+    
+    success, error = check_file_exists('knn_model.pkl')
+    if not success:
+        raise FileNotFoundError(error)
+    
+    with open(os.path.join(MODELS_DIR, 'knn_model.pkl'), 'rb') as f:
         return pickle.load(f)
 
 def load_accuracy():
-    with open('models/accuracy.txt', 'r') as f:
-        return float(f.read())
+    success, error = check_models_dir()
+    if not success:
+        raise FileNotFoundError(error)
+    
+    success, error = check_file_exists('accuracy.txt')
+    if not success:
+        raise FileNotFoundError(error)
+    
+    filepath = os.path.join(MODELS_DIR, 'accuracy.txt')
+    with open(filepath, 'r', encoding='utf-8') as f:
+        content = f.read().strip()
+    
+    try:
+        return float(content)
+    except ValueError as e:
+        raise ValueError(f"无法将内容转换为浮点数: '{content}'. 错误: {e}")
 
 def load_feature_ranges():
-    with open('models/feature_ranges.pkl', 'rb') as f:
+    success, error = check_models_dir()
+    if not success:
+        raise FileNotFoundError(error)
+    
+    success, error = check_file_exists('feature_ranges.pkl')
+    if not success:
+        raise FileNotFoundError(error)
+    
+    with open(os.path.join(MODELS_DIR, 'feature_ranges.pkl'), 'rb') as f:
         return pickle.load(f)
 
 def load_target_names():
-    with open('models/target_names.pkl', 'rb') as f:
+    success, error = check_models_dir()
+    if not success:
+        raise FileNotFoundError(error)
+    
+    success, error = check_file_exists('target_names.pkl')
+    if not success:
+        raise FileNotFoundError(error)
+    
+    with open(os.path.join(MODELS_DIR, 'target_names.pkl'), 'rb') as f:
         return pickle.load(f)
+
+def get_available_port(start_port=5000, max_attempts=100):
+    for port in range(start_port, start_port + max_attempts):
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.bind(('', port))
+                return port
+        except OSError:
+            continue
+    return start_port + max_attempts
 
 @app.route('/')
 def index():
@@ -100,4 +163,6 @@ def get_config():
         }), 500
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    port = get_available_port()
+    print(f"Flask 服务将在端口 {port} 上启动...")
+    app.run(debug=True, host='0.0.0.0', port=port)
